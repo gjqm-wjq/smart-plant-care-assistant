@@ -262,7 +262,7 @@ final demo.
 | Role | Name |
 |---|---|
 | Team Leader | Wong Hao Wei |
+| Member | Goh Jin Quan Marcus |
 | Member | Chiu Yi Bin, Kilien |
 | Member | Ng Yhukit |
-| Member | Goh Jin Quan Marcus |
 | Member | Duran Gerard Andrie Perez |
