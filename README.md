@@ -136,6 +136,50 @@ reporting its readings every 1–2 seconds.
 http://192.168.72.243:5000
 ```
 
+### Changing the IP address
+
+The PC's IP on the access point network changes whenever you reconnect or use a
+different room, so this usually needs updating before a demo.
+
+**1. Find the PC's current IP**
+
+Windows — open Command Prompt and run:
+
+```
+ipconfig
+```
+
+Look under the wireless adapter for **IPv4 Address**, e.g. `192.168.72.243`.
+
+macOS / Linux:
+
+```bash
+ip addr        # or: ifconfig
+```
+
+**2. Update it in six places**
+
+| File | Line | What to change |
+|---|---|---|
+| `WebServer.py` | 443 | `eventlet.listen(("192.168.72.243", 5000))` |
+| `bbbw1.py` | 8 | `SERVER_URL = "http://192.168.72.243:5000"` |
+| `bbbw2.py` | 7 | `SERVER_URL = "http://192.168.72.243:5000"` |
+| `bbbw2(9).py` | 8 | `SERVER_URL = "http://192.168.72.243:5000"` |
+| `bbbw3.py` | 6 | `SERVER_URL = "http://192.168.72.243:5000"` |
+| `bbbw4.py` | 6 | `SERVER_URL = "http://192.168.72.243:5000"` |
+
+The IP in `WebServer.py` and the IP in every `SERVER_URL` must match, otherwise
+the boards will sit printing *"Trying to connect to PC server..."* forever.
+
+> **Known mismatch:** `bbbw2.py` is currently set to `192.168.72.241` while
+> everything else uses `.243`. Fix it before running that version of the
+> proximity node.
+
+**3. Restart everything**
+
+Stop `WebServer.py` (`Ctrl+C`) and start it again, restart each `bbbwN.py`, then
+open the dashboard at the new address.
+
 ## 5. Dashboard Features
 
 - **Status ring + summary cards** — plant status, watering needed, alert status,
