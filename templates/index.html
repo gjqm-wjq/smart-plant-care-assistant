@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Plant Care Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=18">
+</head>
+
+<body>
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="hero-titles">
+                <div class="eyebrow">
+                    <span class="conn-dot offline" id="connDot"></span>
+                    <span id="connText">Connecting…</span>
+                </div>
+                <h1>Smart Plant Care &amp; Water-Saving Assistant</h1>
+                <p class="sub">4 BeagleBone Black Wireless nodes · 8 mikroBUS Click boards · live data with SQLite history</p>
+            </div>
+
+            <div class="status-ring" id="statusRing">
+                <div class="ring-inner">
+                    <span class="ring-label">Plant Status</span>
+                    <span class="ring-value" id="ringValue">Waiting</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="plant-status-legend">
+            <h2 class="section-title">Plant Status Legend</h2>
+            <p class="section-sub">Colour meaning for the plant status ring and dashboard alerts</p>
+
+            <div class="plant-status-grid">
+                <div class="plant-status-item healthy">
+                    <span class="status-dot"></span>
+                    <div>
+                        <h3>Healthy</h3>
+                        <p>Plant condition is normal. No action needed.</p>
+                    </div>
+                </div>
+
+                <div class="plant-status-item watering">
+                    <span class="status-dot"></span>
+                    <div>
+                        <h3>Watering Needed</h3>
+                        <p>Soil moisture is low. User should water the plant.</p>
+                    </div>
+                </div>
+
+                <div class="plant-status-item alert">
+                    <span class="status-dot"></span>
+                    <div>
+                        <h3>Needs Attention</h3>
+                        <p>Plant has an issue such as dry soil, open cover, poor air or unsuitable light.</p>
+                    </div>
+                </div>
+
+                <div class="plant-status-item waiting">
+                    <span class="status-dot"></span>
+                    <div>
+                        <h3>Waiting</h3>
+                        <p>Dashboard is waiting for sensor data from the BeagleBone nodes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="recommendation-card">
+            <span class="tag"><span class="svg-icon icon-plant"></span>Recommendation</span>
+            <p id="recommendation">Waiting for sensor data…</p>
+        </section>
+
+        <section class="summary">
+            <div class="summary-card" id="wateringCard">
+                <h3><span class="svg-icon icon-water"></span>Watering Needed</h3>
+                <div class="value" id="wateringNeeded">Waiting</div>
+            </div>
+
+            <div class="summary-card" id="alertCard">
+                <h3><span class="svg-icon icon-alert"></span>Alert Status</h3>
+                <div class="value" id="alertStatus">Waiting</div>
+            </div>
+
+            <div class="summary-card" id="soilStatusCard">
+                <h3><span class="svg-icon icon-plant"></span>Soil Condition</h3>
+                <div class="value" id="soilStatusHeadline">Waiting</div>
+            </div>
+
+            <div class="summary-card normal" id="timeCard">
+                <h3><span class="svg-icon icon-time"></span>Last Updated</h3>
+                <div class="value" id="lastUpdated">–</div>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <h2 class="section-title">Statistical Analysis</h2>
+            <p class="section-sub">Current, average, minimum and maximum over the last 30 readings</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-head">
+                        <h3>Temperature</h3>
+                        <span class="stat-unit">°C</span>
+                    </div>
+                    <div class="stat-current" id="statTempCurrent">–</div>
+                    <div class="stat-row">
+                        <div><span class="stat-key">Avg</span><span class="stat-val" id="statTempAvg">–</span></div>
+                        <div><span class="stat-key">Min</span><span class="stat-val" id="statTempMin">–</span></div>
+                        <div><span class="stat-key">Max</span><span class="stat-val" id="statTempMax">–</span></div>
+                    </div>
+                    <div class="stat-n">n = <span id="statTempN">0</span></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-head">
+                        <h3><span class="svg-icon icon-water icon-sm"></span>Soil Moisture</h3>
+                        <span class="stat-unit">%</span>
+                    </div>
+                    <div class="stat-current water" id="statSoilCurrent">–</div>
+                    <div class="stat-row">
+                        <div><span class="stat-key">Avg</span><span class="stat-val" id="statSoilAvg">–</span></div>
+                        <div><span class="stat-key">Min</span><span class="stat-val" id="statSoilMin">–</span></div>
+                        <div><span class="stat-key">Max</span><span class="stat-val" id="statSoilMax">–</span></div>
+                    </div>
+                    <div class="stat-n">n = <span id="statSoilN">0</span></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-head">
+                        <h3><span class="svg-icon icon-light icon-sm"></span>Light Level</h3>
+                        <span class="stat-unit">lux</span>
+                    </div>
+                    <div class="stat-current" id="statLightCurrent">–</div>
+                    <div class="stat-row">
+                        <div><span class="stat-key">Avg</span><span class="stat-val" id="statLightAvg">–</span></div>
+                        <div><span class="stat-key">Min</span><span class="stat-val" id="statLightMin">–</span></div>
+                        <div><span class="stat-key">Max</span><span class="stat-val" id="statLightMax">–</span></div>
+                    </div>
+                    <div class="stat-n">n = <span id="statLightN">0</span></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-head">
+                        <h3>Proximity</h3>
+                        <span class="stat-unit">counts</span>
+                    </div>
+                    <div class="stat-current" id="statProxCurrent">–</div>
+                    <div class="stat-row">
+                        <div><span class="stat-key">Avg</span><span class="stat-val" id="statProxAvg">–</span></div>
+                        <div><span class="stat-key">Min</span><span class="stat-val" id="statProxMin">–</span></div>
+                        <div><span class="stat-key">Max</span><span class="stat-val" id="statProxMax">–</span></div>
+                    </div>
+                    <div class="stat-n">n = <span id="statProxN">0</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="device-grid">
+
+            <div class="panel bbbw1-panel">
+                <div class="panel-head">
+                    <div class="panel-title">
+                        <h2><span class="svg-icon icon-bbbw1 icon-title"></span>BBBW 1 - Environment + Soil Moisture</h2>
+                        <p>Environment Click + Pot Click</p>
+                    </div>
+                    <span class="badge badge-ok">Sensor Node</span>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric-box">
+                        <div class="label">Temperature</div>
+                        <div class="metric-value"><span id="temperature">0</span><span class="unit">°C</span></div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="label">Humidity</div>
+                        <div class="metric-value water"><span id="humidity">0</span><span class="unit">%</span></div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="label">Gas / Air Quality</div>
+                        <div class="metric-value"><span id="gas">0</span></div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="label"><span class="svg-icon icon-water icon-sm"></span>Soil Moisture</div>
+                        <div class="metric-value water"><span id="soilPercent">0</span><span class="unit">%</span></div>
+                    </div>
+                </div>
+
+                <div class="chart-wrap">
+                    <div class="chart-head">
+                        <span class="chart-title">Temperature &amp; soil moisture</span>
+                        <span class="chart-note">Trend over last 30 readings</span>
+                    </div>
+                    <canvas id="chartBBBW1" height="130"></canvas>
+                    <div class="chart-legend">
+                        <span class="lg"><i style="background:#e8a33d"></i>Temperature (°C)</span>
+                        <span class="lg"><i style="background:#57b2e0"></i>Soil moisture (%)</span>
+                    </div>
+                </div>
+
+                <div class="info-line"><strong>Soil Status</strong> <span class="data" id="soilStatus">Waiting</span></div>
+                <div class="info-line"><strong>Last Seen</strong> <span class="data" id="bbbw1LastSeen">–</span></div>
+            </div>
+
+            <div class="panel bbbw2-panel">
+                <div class="panel-head">
+                    <div class="panel-title">
+                        <h2><span class="svg-icon icon-bbbw2 icon-title"></span>BBBW 2 - Light, Proximity + Motion</h2>
+                        <p>Proximity 9 Click + Motion Click</p>
+                    </div>
+                    <span class="badge badge-ok">Sensor Node</span>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric-box">
+                        <div class="label"><span class="svg-icon icon-light icon-sm"></span>Light Level</div>
+                        <div class="metric-value"><span id="lightLux">0</span><span class="unit">lux</span></div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="label">Proximity</div>
+                        <div class="metric-value"><span id="proximity">0</span></div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="label"><span class="svg-icon icon-motion icon-sm"></span>Motion</div>
+                        <div class="metric-value small-value"><span id="motionText">No movement</span></div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="label">Light Status</div>
+                        <div class="metric-value small-value"><span id="lightStatus">Waiting</span></div>
+                    </div>
+                </div>
+
+                <div class="chart-wrap">
+                    <div class="chart-head">
+                        <span class="chart-title">Light level &amp; proximity</span>
+                        <span class="chart-note">Trend over last 30 readings</span>
+                    </div>
+                    <canvas id="chartBBBW2" height="130"></canvas>
+                    <div class="chart-legend">
+                        <span class="lg"><i style="background:#6fbf73"></i>Light (lux)</span>
+                        <span class="lg"><i style="background:#b98ee0"></i>Proximity</span>
+                    </div>
+                </div>
+
+                <div class="info-line"><strong>Last Seen</strong> <span class="data" id="bbbw2LastSeen">–</span></div>
+            </div>
+
+            <div class="panel bbbw3-panel">
+                <div class="panel-head">
+                    <div class="panel-title">
+                        <h2><span class="svg-icon icon-bbbw3 icon-title"></span>BBBW 3 - Buzzer Alert + Mute Button</h2>
+                        <p>Buzz 2 Click + Analog Key Click</p>
+                    </div>
+                    <span class="badge badge-waiting" id="bbbw3Badge">Alert Node</span>
+                </div>
+
+                <div class="status-box">
+                    <div class="small-title"><span class="svg-icon icon-buzzer icon-sm"></span>Physical Alert Output</div>
+                    <div class="big-status" id="bbbw3Status">Waiting</div>
+                    <p>Buzz 2 Click sounds when the plant needs attention.</p>
+                </div>
+
+                <div class="progress-wrap">
+                    <div class="progress-label">
+                        <span>Analog Key Value</span>
+                        <span id="analogKeyValue">0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="analogKeyBar"></div>
+                    </div>
+                </div>
+
+                <div class="chart-wrap">
+                    <div class="chart-head">
+                        <span class="chart-title">Alert &amp; key press activity</span>
+                        <span class="chart-note">Trend over last 30 readings</span>
+                    </div>
+                    <canvas id="chartBBBW3" height="130"></canvas>
+                    <div class="chart-legend">
+                        <span class="lg"><i style="background:#e2574c"></i>Alert on</span>
+                        <span class="lg"><i style="background:#e8a33d"></i>Key value</span>
+                    </div>
+                </div>
+
+                <div class="info-line"><strong>Acknowledgement</strong> <span class="data" id="ackStatus">Waiting</span></div>
+                <div class="info-line"><strong>Last Seen</strong> <span class="data" id="bbbw3LastSeen">–</span></div>
+            </div>
+
+            <div class="panel bbbw4-panel">
+                <div class="panel-head">
+                    <div class="panel-title">
+                        <h2><span class="svg-icon icon-bbbw4 icon-title"></span>BBBW 4 - Cover Detection + Display</h2>
+                        <p>Reed Click + 7Seg Click</p>
+                    </div>
+                    <span class="badge badge-ok" id="bbbw4Badge">Display Node</span>
+                </div>
+
+                <p class="feature-note">Plant condition interpretation</p>
+
+                <div class="plant-hero plant-hero-big-status">
+                    <div class="big-status-icon-area">
+                        <span class="svg-icon icon-plant" id="bigStatusIcon"></span>
+                    </div>
+
+                    <div class="plant-hero-text">
+                        <p class="status-label">
+                            <span class="svg-icon icon-plant icon-sm"></span>
+                            Current Plant Condition
+                        </p>
+
+                        <h1 class="big-status-title">
+                            <span id="bbbw4PlantStatus">Waiting</span>
+                        </h1>
+
+                        <div class="seg-inline">
+                            <span class="seg-digit" id="segValue">0</span>
+                            <span class="seg-meaning" id="segMeaning">Waiting</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cover-card" id="coverCard">
+                    <div class="cover-icon-wrap">
+                        <svg id="coverIconClosed" class="cover-icon" viewBox="0 0 40 44" aria-hidden="true">
+                            <path d="M12 19 V13 a8 8 0 0 1 16 0 V19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+                            <rect x="8" y="19" width="24" height="18" rx="4" fill="currentColor"/>
+                        </svg>
+
+                        <svg id="coverIconOpen" class="cover-icon" viewBox="0 0 40 44" aria-hidden="true">
+                            <path d="M12 19 V13 a8 8 0 0 1 15 -3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+                            <rect x="8" y="19" width="24" height="18" rx="4" fill="currentColor"/>
+                        </svg>
+                    </div>
+
+                    <div class="cover-text">
+                        <p class="status-label"><span class="svg-icon icon-magnet icon-sm"></span>Cover (Reed Click)</p>
+                        <h2><span class="svg-icon icon-cover-state"></span><span id="coverStatus">Waiting</span></h2>
+                        <p class="cover-hint" id="coverHint">Closing the cover after watering reduces evaporation.</p>
+                    </div>
+
+                    <div class="cover-raw">
+                        <p><span class="svg-icon icon-magnet icon-sm"></span>Reed Value</p>
+                        <h3 id="reedValue">0</h3>
+                    </div>
+                </div>
+
+                <div class="legend-box">
+                    <div><b>0</b><span class="svg-icon icon-plant icon-sm"></span><span>Healthy</span></div>
+                    <div><b>1</b><span class="svg-icon icon-water icon-sm"></span><span>Watering Needed</span></div>
+                    <div><b>2</b><span class="svg-icon icon-alert icon-sm"></span><span>Alert</span></div>
+                </div>
+
+                <div class="chart-wrap">
+                    <div class="chart-head">
+                        <span class="chart-title">Cover state &amp; display history</span>
+                        <span class="chart-note">Trend over last 30 readings</span>
+                    </div>
+                    <canvas id="chartBBBW4" height="130"></canvas>
+                    <div class="chart-legend">
+                        <span class="lg"><i style="background:#57b2e0"></i>Cover closed (1 = closed)</span>
+                        <span class="lg"><i style="background:#6fbf73"></i>7Seg value</span>
+                    </div>
+                </div>
+
+                <div class="info-line"><strong>Last Seen</strong> <span class="data" id="bbbw4LastSeen">–</span></div>
+            </div>
+        </section>
+
+        <details class="table-card">
+            <summary>System Reference — Click Board Functions</summary>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>BBBW</th>
+                            <th>Click Board</th>
+                            <th>Function Used</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr><td>BBBW 1</td><td>Environment Click</td><td>I2C Input</td><td>Measures temperature, humidity and gas or air quality.</td></tr>
+                        <tr><td>BBBW 1</td><td>Pot Click</td><td>Analog Input</td><td>Simulates soil moisture level.</td></tr>
+                        <tr><td>BBBW 2</td><td>Proximity 9 Click</td><td>I2C Input</td><td>Measures ambient light level and proximity.</td></tr>
+                        <tr><td>BBBW 2</td><td>Motion Click</td><td>Digital Input</td><td>Detects nearby movement around the plant.</td></tr>
+                        <tr><td>BBBW 3</td><td>Buzz 2 Click</td><td>PWM Output</td><td>Produces sound alert when the plant needs attention.</td></tr>
+                        <tr><td>BBBW 3</td><td>Analog Key Click</td><td>Analog Input</td><td>Allows user to acknowledge or mute alert.</td></tr>
+                        <tr><td>BBBW 4</td><td>Reed Click</td><td>Digital Input</td><td>Detects whether the cover is open or closed using a magnet.</td></tr>
+                        <tr><td>BBBW 4</td><td>7Seg Click</td><td>SPI Output</td><td>Displays plant condition as number: 0 healthy, 1 watering needed, 2 alert.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+
+    </main>
+
+    <footer>
+        <p>Smart Plant Care Assistant — live dashboard with SQLite history</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}?v=61"></script>
+</body>
+</html>
