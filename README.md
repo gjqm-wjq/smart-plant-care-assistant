@@ -14,6 +14,8 @@ Polytechnic
 
 ## Demo
 
+[Watch the full demo on YouTube](https://youtu.be/Gkh5MlAteo4) (made with my group)
+
 ![Live dashboard showing sensor readings and a watering alert](docs/dashboard-demo.gif)
 
 [Watch the 27-second demo video](docs/dashboard-demo.mp4)
