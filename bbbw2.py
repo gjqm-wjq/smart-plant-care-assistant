@@ -4,7 +4,7 @@ import board
 import adafruit_vcnl4040
 import Adafruit_BBIO.GPIO as GPIO
 
-SERVER_URL = "http://192.168.72.241:5000"
+SERVER_URL = "http://192.168.72.243:5000"
 DEVICE_ID = "BBBW2"
 
 # BBBW 2:

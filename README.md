@@ -179,10 +179,6 @@ ip addr        # or: ifconfig
 The IP in `WebServer.py` and the IP in every `SERVER_URL` must match, otherwise
 the boards will sit printing *"Trying to connect to PC server..."* forever.
 
-> **Known mismatch:** `bbbw2.py` is currently set to `192.168.72.241` while
-> everything else uses `.243`. Fix it before running that version of the
-> proximity node.
-
 **3. Restart everything**
 
 Stop `WebServer.py` (`Ctrl+C`) and start it again, restart each `bbbwN.py`, then
