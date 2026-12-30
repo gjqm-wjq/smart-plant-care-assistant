@@ -12,6 +12,12 @@ dashboard.
 Polytechnic
 **Team:** E3-4
 
+## Demo
+
+![Live dashboard showing sensor readings and a watering alert](docs/dashboard-demo.gif)
+
+[Watch the 27-second demo video](docs/dashboard-demo.mp4)
+
 ---
 
 ## 1. System Architecture
